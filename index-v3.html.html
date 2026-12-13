@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="小隊動起來" />
+  <meta name="theme-color" content="#10b981" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2310b981'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='56'>🔥</text></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2310b981'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='56'>🔥</text></svg>" />
+  <title>小隊動起來｜健身打卡 App</title>
+  <style>
+    :root {
+      --bg: #f3f6f9;
+      --card: #ffffff;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --primary-light: #d1fae5;
+      --accent: #f59e0b;
+      --accent-light: #fef3c7;
+      --text: #111827;
+      --text-sub: #374151;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", sans-serif;
+    }
+
+    body {
+      background: #e5e7eb;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
+    /* 載入畫面 */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 200;
+    }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid var(--primary-light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* 歡迎／加入小隊畫面 */
+    .onboarding-view {
+      padding: 32px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+      justify-content: center;
+    }
+    .hero-box {
+      text-align: center;
+      margin-bottom: 2px;
+    }
+    .hero-icon {
+      width: 68px;
+      height: 68px;
+      background: linear-gradient(135deg, #10b981, #34d399);
+      border-radius: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+      margin-bottom: 14px;
+    }
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+    .divider-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      margin: 14px 0;
+    }
+    .divider-text::before,
+    .divider-text::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Header */
+    header {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .team-badge { display: flex; flex-direction: column; min-width: 0; }
+    .team-name {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .team-code-row {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .code-pill {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .user-chip {
+      font-size: 13px;
+      background: var(--bg);
+      padding: 7px 12px;
+      border-radius: 99px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    main {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* 敲碗通知橫幅 */
+    .nudge-banner {
+      background: var(--accent-light);
+      color: #92400e;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .nudge-banner button {
+      background: none;
+      border: none;
+      color: #b45309;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    /* 團隊進度條 */
+    .goal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .goal-num strong {
+      color: var(--primary-dark);
+      font-size: 18px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: #e5e7eb;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    /* 每週戰況矩陣 */
+    .matrix-wrap {
+      overflow-x: auto;
+      margin: 0 -4px;
+      padding: 0 4px;
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .matrix-table th {
+      color: var(--muted);
+      font-weight: 600;
+      padding-bottom: 8px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .matrix-table th:first-child { text-align: left; }
+    .matrix-table td {
+      padding: 8px 2px;
+      text-align: center;
+      border-top: 1px solid #f3f4f6;
+      vertical-align: middle;
+    }
+    .matrix-table td:first-child {
+      text-align: left;
+      font-weight: 700;
+      max-width: 84px;
+    }
+    .member-name {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .member-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      display: block;
+      margin-top: 1px;
+    }
+    .dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #f3f4f6;
+      color: transparent;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .dot.done {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.28);
+    }
+    .dot.today {
+      border: 2px solid var(--primary-dark);
+    }
+    .nudge-btn {
+      background: var(--accent-light);
+      color: #b45309;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nudge-btn:active { transform: scale(0.94); }
+
+    /* 動態牆 */
+    .feed-empty {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .feed-item {
+      padding: 14px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .feed-item:first-child { padding-top: 2px; }
+    .feed-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .feed-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .feed-user-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .feed-user {
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .tag {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .feed-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .feed-time {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .del-btn {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .del-btn:hover { color: var(--danger); }
+    .feed-note {
+      font-size: 14px;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .feed-photo {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: block;
+    }
+    .reactions {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .react-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .react-btn.active {
+      background: #ecfdf5;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* 留言區塊 */
+    .comments-box {
+      margin-top: 10px;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .comment-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .comment-body {
+      color: var(--text-sub);
+      word-break: break-word;
+    }
+    .comment-author {
+      font-weight: 800;
+      color: var(--text);
+      margin-right: 5px;
+    }
+    .comment-time {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-left: 5px;
+    }
+    .comment-del-btn {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+      flex-shrink: 0;
+    }
+    .comment-del-btn:hover { color: var(--danger); }
+    .comment-form {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+    }
+    .comment-input {
+      flex: 1;
+      padding: 8px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+    }
+    .comment-input:focus { border-color: var(--primary); }
+    .comment-send-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .comment-send-btn:disabled { opacity: 0.6; }
+
+    /* 底部固定打卡列 */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      z-index: 30;
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+      transition: transform 0.1s, background 0.15s;
+    }
+    .btn-primary:active {
+      background: var(--primary-dark);
+      transform: scale(0.985);
+    }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-public {
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+    }
+    .btn-public:active { transform: scale(0.985); }
+    .btn-danger-outline {
+      width: 100%;
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lock-hint {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 13px;
+      line-height: 1.45;
+    }
+
+    /* 表單元件 */
+    .input-group { margin-bottom: 13px; }
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+    }
+    .input-group input:focus {
+      border-color: var(--primary);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-title { font-size: 18px; font-weight: 800; }
+    .close-btn {
+      background: var(--bg);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 20px;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .type-btn {
+      padding: 12px 6px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+    }
+    .type-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    /* 照片上傳區 */
+    .photo-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .photo-label {
+      flex: 1;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      background: #f8fafc;
+    }
+    .photo-preview-box {
+      position: relative;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .photo-preview-box img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .remove-photo-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(17, 24, 39, 0.75);
+      color: #fff;
+      border: none;
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 圖片全螢幕預覽 */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 120;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 85dvh;
+      border-radius: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(18px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 150;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+    .toast.show { opacity: 1; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- 初始連線畫面 -->
+  <div class="loading-screen" id="loadingScreen">
+    <div class="spinner"></div>
+    <div style="font-size:14px;font-weight:600;color:#6b7280;" id="loadingText">正在連線至小隊資料庫…</div>
+  </div>
+
+  <div class="app-shell">
+    <!-- 歡迎／加入小隊頁 -->
+    <div class="onboarding-view hidden" id="onboardingView">
+      <div class="hero-box">
+        <div class="hero-icon">🔥</div>
+        <h1 class="hero-title">小隊動起來</h1>
+        <p class="hero-sub">3 秒快速打卡、每週戰況即時同步<br/>跟朋友或大廳夥伴一起動起來！</p>
+      </div>
+
+      <div class="card">
+        <div class="form-row">
+          <div class="input-group">
+            <label>你的暱稱</label>
+            <input type="text" id="joinNameInput" placeholder="例如：小明" maxlength="12" />
+          </div>
+          <div class="input-group">
+            <label>每週目標（天）</label>
+            <input type="number" id="joinGoalInput" value="3" min="1" max="7" />
+          </div>
+        </div>
+
+        <button class="btn-public" id="publicJoinBtn">⚡ 一鍵加入「公開運動大廳」！</button>
+
+        <div class="divider-text">或是跟朋友單獨開私人小隊</div>
+
+        <div class="input-group">
+          <label>私人小隊邀請碼（自訂或輸入朋友的）</label>
+          <input type="text" id="joinCodeInput" placeholder="例如：FIT2026" maxlength="16" style="text-transform:uppercase;" />
+        </div>
+        <div class="input-group">
+          <label>小隊名稱（建立新小隊時可填，選填）</label>
+          <input type="text" id="joinTeamNameInput" placeholder="例如：不偷懶俱樂部" maxlength="18" />
+        </div>
+        <button class="btn-primary" id="joinSubmitBtn">🚀 加入／建立私人小隊</button>
+      </div>
+    </div>
+
+    <!-- 主畫面 -->
+    <div id="mainView" class="hidden">
+      <header>
+        <div class="team-badge">
+          <div class="team-name" id="teamNameDisplay">🔥 公開運動大廳</div>
+          <div class="team-code-row">
+            <span id="teamCodeLabel">邀請碼</span>
+            <span class="code-pill" id="copyInviteBtn" title="點擊複製邀請連結">
+              <span id="teamCodeDisplay">PUBLIC</span> 📋
+            </span>
+          </div>
+        </div>
+        <button class="user-chip" id="openProfileBtn">👤 <span id="currentUserDisplay">我</span></button>
+      </header>
+
+      <main>
+        <!-- 敲碗提醒橫幅 -->
+        <div class="nudge-banner hidden" id="nudgeBanner">
+          <span id="nudgeBannerText"></span>
+          <button id="dismissNudgeBtn" aria-label="關閉">&times;</button>
+        </div>
+
+        <!-- 全隊每週共同目標 -->
+        <section class="card">
+          <div class="goal-header">
+            <span>🏆 本週全隊共同目標</span>
+            <span class="goal-num"><strong id="teamTotalCount">0</strong> / <span id="teamGoalTarget">30</span> 次</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="teamProgressBar" style="width: 0%;"></div>
+          </div>
+        </section>
+
+        <!-- 本週戰況牆 -->
+        <section class="card">
+          <div class="card-title">
+            <span>📅 本週戰況牆</span>
+            <span class="card-sub" id="weekRangeLabel"></span>
+          </div>
+          <div class="matrix-wrap">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th>成員</th>
+                  <th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th><th>日</th>
+                  <th>互動</th>
+                </tr>
+              </thead>
+              <tbody id="matrixBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 最新打卡動態 -->
+        <section class="card">
+          <div class="card-title">
+            <span>💬 最新打卡動態</span>
+            <span class="card-sub" id="feedCountLabel">即時同步</span>
+          </div>
+          <div id="feedList"></div>
+        </section>
+      </main>
+
+      <div class="bottom-bar">
+        <button class="btn-primary" id="openCheckinBtn">⚡ 3 秒快速打卡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 打卡彈窗 -->
+  <div class="modal-backdrop" id="checkinModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">今天動了什麼？</span>
+        <button class="close-btn" data-close="checkinModal">&times;</button>
+      </div>
+      <div class="type-grid" id="typeGrid">
+        <button type="button" class="type-btn selected" data-type="居家徒手">🧘 居家徒手</button>
+        <button type="button" class="type-btn" data-type="重訓">🏋️ 重訓</button>
+        <button type="button" class="type-btn" data-type="跑步／快走">🏃 跑步快走</button>
+        <button type="button" class="type-btn" data-type="球類運動">🏀 球類運動</button>
+        <button type="button" class="type-btn" data-type="瑜珈伸展">🤸 瑜珈伸展</button>
+        <button type="button" class="type-btn" data-type="自訂項目">✨ 自訂項目</button>
+      </div>
+      <div class="input-group hidden" id="customTypeGroup">
+        <label>自訂運動名稱</label>
+        <input type="text" id="customTypeInput" placeholder="例如：游泳、爬山、跳繩、彈力帶" maxlength="16" />
+      </div>
+      <div class="input-group">
+        <label>運動時間（選填，分鐘）</label>
+        <input type="number" id="durationInput" placeholder="例如：30" min="1" max="600" inputmode="numeric" />
+      </div>
+      <div class="input-group">
+        <label>一句話心情（選填）</label>
+        <input type="text" id="noteInput" placeholder="今天差點偷懶但還是動了！" maxlength="120" />
+      </div>
+      <div class="photo-picker" id="photoPickerRow">
+        <label class="photo-label" for="photoInput">📷 附上打卡照片（選填，自動壓縮）</label>
+        <input type="file" id="photoInput" accept="image/*" style="display:none;" />
+      </div>
+      <div class="photo-preview-box" id="photoPreviewBox">
+        <img id="photoPreviewImg" alt="預覽照片" />
+        <button type="button" class="remove-photo-btn" id="removePhotoBtn">移除照片</button>
+      </div>
+      <button class="btn-primary" id="submitCheckinBtn">完成打卡！</button>
+    </div>
+  </div>
+
+  <!-- 個人與小隊設定彈窗 -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">個人與小隊設定</span>
+        <button class="close-btn" data-close="profileModal">&times;</button>
+      </div>
+      <div class="input-group">
+        <label>你的暱稱</label>
+        <input type="text" id="editNicknameInput" maxlength="12" />
+      </div>
+      <div class="input-group">
+        <label>你的每週目標（天）</label>
+        <input type="number" id="editWeeklyGoalInput" min="1" max="7" />
+      </div>
+
+      <!-- 私人小隊才顯示編輯隊名與全隊目標 -->
+      <div id="privateTeamSettings">
+        <div class="form-row">
+          <div class="input-group">
+            <label>小隊名稱</label>
+            <input type="text" id="editTeamNameInput" maxlength="18" />
+          </div>
+          <div class="input-group">
+            <label>全隊每週目標（次）</label>
+            <input type="number" id="editTeamGoalInput" min="1" max="500" />
+          </div>
+        </div>
+      </div>
+
+      <div class="lock-hint hidden" id="publicLockHint">
+        🔒 目前在「公開運動大廳」，大廳名稱與全隊目標已鎖定，避免被誤改。你仍可隨時更新個人暱稱與每週目標。
+      </div>
+
+      <button class="btn-primary" id="saveProfileBtn">儲存設定</button>
+      <div style="height:10px;"></div>
+      <button class="btn-secondary" id="switchTeamBtn">🔄 切換／加入其他小隊</button>
+      <div style="height:10px;"></div>
+      <button class="btn-danger-outline" id="leaveTeamBtn">🚪 退出此小隊（從名單移除）</button>
+    </div>
+  </div>
+
+  <!-- 圖片放大燈箱 -->
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" alt="放大檢視" />
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc,
+      collection, onSnapshot, arrayUnion, arrayRemove
+    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCGcqx7rPw6AmFSG8LDbIYbCk3KNOw0AL4",
+      authDomain: "fit-squad-90413.firebaseapp.com",
+      projectId: "fit-squad-90413",
+      storageBucket: "fit-squad-90413.firebasestorage.app",
+      messagingSenderId: "846216830131",
+      appId: "1:846216830131:web:023b76ce86d6b8a3ef24c6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const LOCAL_KEY = "fit_squad_profile_v2";
+    const PUBLIC_TEAM_CODE = "PUBLIC";
+    const PUBLIC_TEAM_NAME = "公開運動大廳";
+    const PUBLIC_TEAM_GOAL = 30;
+
+    let currentUser = null;
+    let profile = JSON.parse(localStorage.getItem(LOCAL_KEY) || "null");
+    let teamData = { name: PUBLIC_TEAM_NAME, weeklyGoal: PUBLIC_TEAM_GOAL };
+    let membersList = [];
+    let checkinsList = [];
+    let unsubscribers = [];
+    let selectedType = "居家徒手";
+    let compressedPhotoDataUrl = null;
+    let openCommentIds = new Set();
+    let commentDrafts = {};
+    let dismissedNudgeTs = Number(localStorage.getItem("fit_squad_nudge_dismissed") || "0");
+
+    function isPublicRoom(code) {
+      return (code || "").toUpperCase() === PUBLIC_TEAM_CODE;
+    }
+
+    // 工具：取得本週週一日期作為 weekId (YYYY-MM-DD) 與日期範圍
+    function getWeekInfo(date = new Date()) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const dayIdx = (d.getDay() + 6) % 7; // 0=週一 ... 6=週日
+      const monday = new Date(d);
+      monday.setDate(d.getDate() - dayIdx);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      const shortFmt = (dt) => `${dt.getMonth() + 1}/${dt.getDate()}`;
+      return {
+        weekId: fmt(monday),
+        todayStr: fmt(d),
+        todayIdx: dayIdx,
+        rangeText: `${shortFmt(monday)} - ${shortFmt(sunday)}`
+      };
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "";
+      const dt = new Date(ts);
+      const now = new Date();
+      const hh = String(dt.getHours()).padStart(2, "0");
+      const mm = String(dt.getMinutes()).padStart(2, "0");
+      const isToday = dt.toDateString() === now.toDateString();
+      const yesterday = new Date(now);
+      yesterday.setDate(now.getDate() - 1);
+      const isYesterday = dt.toDateString() === yesterday.toDateString();
+      if (isToday) return `今天 ${hh}:${mm}`;
+      if (isYesterday) return `昨天 ${hh}:${mm}`;
+      return `${dt.getMonth() + 1}/${dt.getDate()} ${hh}:${mm}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+    document.querySelectorAll(".modal-backdrop").forEach(bg => {
+      bg.addEventListener("click", (e) => {
+        if (e.target === bg) bg.classList.remove("open");
+      });
+    });
+
+    // 圖片壓縮（確保可存入 Firestore）
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.62));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function clearListeners() {
+      unsubscribers.forEach(fn => { try { fn(); } catch (_) {} });
+      unsubscribers = [];
+    }
+
+    // 加入或建立小隊
+    async function joinTeam(codeRaw, nicknameRaw, weeklyGoalRaw, customTeamName = "", triggerBtn = null) {
+      const teamCode = codeRaw.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      const nickname = nicknameRaw.trim();
+      const weeklyGoal = Math.min(7, Math.max(1, Number(weeklyGoalRaw) || 3));
+
+      if (!nickname) {
+        showToast("請先輸入你的暱稱喔！");
+        document.getElementById("joinNameInput").focus();
+        return;
+      }
+      if (!teamCode) {
+        showToast("請輸入英數字組合的小隊邀請碼！");
+        document.getElementById("joinCodeInput").focus();
+        return;
+      }
+
+      const originalText = triggerBtn ? triggerBtn.textContent : "";
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = "連線中…";
+      }
+
+      try {
+        const teamRef = doc(db, "teams", teamCode);
+        const teamSnap = await getDoc(teamRef);
+        if (!teamSnap.exists()) {
+          const isPub = isPublicRoom(teamCode);
+          await setDoc(teamRef, {
+            name: isPub ? PUBLIC_TEAM_NAME : (customTeamName.trim() || `${teamCode} 小隊`),
+            weeklyGoal: isPub ? PUBLIC_TEAM_GOAL : 15,
+            isPublic: isPub,
+            createdAt: Date.now()
+          });
+        }
+
+        const memberRef = doc(db, "teams", teamCode, "members", currentUser.uid);
+        await setDoc(memberRef, {
+          uid: currentUser.uid,
+          name: nickname,
+          weeklyGoal,
+          joinedAt: Date.now()
+        }, { merge: true });
+
+        profile = { teamCode, name: nickname, weeklyGoal };
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(profile));
+
+        enterMainView();
+        showToast(isPublicRoom(teamCode) ? `歡迎來到${PUBLIC_TEAM_NAME}！` : `歡迎加入 ${teamCode} 小隊！`);
+      } catch (err) {
+        console.error(err);
+        showToast("連線失敗，請確認網路或資料庫權限設定");
+      } finally {
+        if (triggerBtn) {
+          triggerBtn.disabled = false;
+          triggerBtn.textContent = originalText;
+        }
+      }
+    }
+
+    // 進入主畫面並啟動即時同步
+    function enterMainView() {
+      clearListeners();
+      openCommentIds.clear();
+      commentDrafts = {};
+      document.getElementById("onboardingView").classList.add("hidden");
+      document.getElementById("mainView").classList.remove("hidden");
+
+      const { teamCode } = profile;
+      const isPub = isPublicRoom(teamCode);
+      document.getElementById("teamCodeLabel").textContent = isPub ? "公開房間" : "邀請碼";
+      document.getElementById("teamCodeDisplay").textContent = isPub ? "分享大廳" : teamCode;
+      document.getElementById("currentUserDisplay").textContent = profile.name;
+      document.getElementById("weekRangeLabel").textContent = getWeekInfo().rangeText;
+
+      // 1. 監聽小隊資訊
+      const unsubTeam = onSnapshot(doc(db, "teams", teamCode), (snap) => {
+        if (snap.exists()) {
+          teamData = snap.data();
+          renderHeaderAndGoal();
+        }
+      }, (err) => {
+        console.error("team snapshot error", err);
+        showToast("讀取小隊資料失敗，請檢查網路");
+      });
+
+      // 2. 監聽成員列表
+      const unsubMembers = onSnapshot(collection(db, "teams", teamCode, "members"), (snap) => {
+        membersList = [];
+        snap.forEach(d => membersList.push({ id: d.id, ...d.data() }));
+        membersList.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+
+        const me = membersList.find(m => m.uid === currentUser.uid);
+        if (me && me.lastNudgedAt && me.lastNudgedAt > dismissedNudgeTs && (Date.now() - me.lastNudgedAt) < 86400000) {
+          document.getElementById("nudgeBannerText").textContent = `🔔 ${me.lastNudgedBy || "隊友"} 敲碗提醒你：「該起來動一動囉！」`;
+          document.getElementById("nudgeBanner").classList.remove("hidden");
+        }
+        renderMatrixAndGoal();
+      });
+
+      // 3. 監聽打卡動態
+      const unsubCheckins = onSnapshot(collection(db, "teams", teamCode, "checkins"), (snap) => {
+        checkinsList = [];
+        snap.forEach(d => checkinsList.push({ id: d.id, ...d.data() }));
+        checkinsList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderMatrixAndGoal();
+        renderFeeds();
+      });
+
+      unsubscribers.push(unsubTeam, unsubMembers, unsubCheckins);
+    }
+
+    function renderHeaderAndGoal() {
+      const isPub = isPublicRoom(profile?.teamCode);
+      const displayName = isPub ? PUBLIC_TEAM_NAME : (teamData.name || "動起來小隊");
+      const displayGoal = isPub ? PUBLIC_TEAM_GOAL : (teamData.weeklyGoal || 15);
+      document.getElementById("teamNameDisplay").textContent = `${isPub ? "🌐" : "🔥"} ${displayName}`;
+      document.getElementById("teamGoalTarget").textContent = displayGoal;
+      updateTeamProgress();
+    }
+
+    function updateTeamProgress() {
+      const { weekId } = getWeekInfo();
+      const thisWeekCheckins = checkinsList.filter(c => c.weekId === weekId);
+      const total = thisWeekCheckins.length;
+      const isPub = isPublicRoom(profile?.teamCode);
+      const target = isPub ? PUBLIC_TEAM_GOAL : (teamData.weeklyGoal || 15);
+      document.getElementById("teamTotalCount").textContent = total;
+      const pct = Math.min(100, Math.round((total / target) * 100));
+      document.getElementById("teamProgressBar").style.width = `${pct}%`;
+    }
+
+    function renderMatrixAndGoal() {
+      updateTeamProgress();
+      const { weekId, todayIdx } = getWeekInfo();
+      const thisWeekCheckins = checkinsList.filter(c => c.weekId === weekId);
+
+      const tbody = document.getElementById("matrixBody");
+      tbody.innerHTML = "";
+
+      membersList.forEach(m => {
+        const days = [false, false, false, false, false, false, false];
+        thisWeekCheckins.forEach(c => {
+          if (c.uid === m.uid && typeof c.dayIndex === "number" && c.dayIndex >= 0 && c.dayIndex <= 6) {
+            days[c.dayIndex] = true;
+          }
+        });
+
+        const count = days.filter(Boolean).length;
+        const goal = m.weeklyGoal || 3;
+        const reached = count >= goal;
+
+        const tr = document.createElement("tr");
+        let html = `
+          <td>
+            <span class="member-name">${escapeHtml(m.name)}</span>
+            <span class="member-meta">${count}/${goal}次 ${reached ? "🏅" : ""}</span>
+          </td>
+        `;
+        days.forEach((done, idx) => {
+          const isToday = idx === todayIdx ? "today" : "";
+          html += `<td><span class="dot ${done ? "done" : ""} ${isToday}">${done ? "✓" : ""}</span></td>`;
+        });
+
+        if (m.uid === currentUser.uid) {
+          html += `<td><span style="font-size:11px;color:#6b7280;font-weight:700;">你</span></td>`;
+        } else {
+          html += `<td><button class="nudge-btn" data-nudge-uid="${m.uid}" data-nudge-name="${escapeHtml(m.name)}">敲碗</button></td>`;
+        }
+
+        tr.innerHTML = html;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("[data-nudge-uid]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const targetUid = btn.dataset.nudgeUid;
+          const targetName = btn.dataset.nudgeName;
+          try {
+            await updateDoc(doc(db, "teams", profile.teamCode, "members", targetUid), {
+              lastNudgedAt: Date.now(),
+              lastNudgedBy: profile.name
+            });
+            showToast(`已偷偷戳了一下 ${targetName}：「該起來動一動囉！」`);
+          } catch (e) {
+            showToast("敲碗失敗，請稍後再試");
+          }
+        });
+      });
+    }
+
+    function renderFeeds() {
+      const feedList = document.getElementById("feedList");
+      const recent = checkinsList.slice(0, 30);
+      document.getElementById("feedCountLabel").textContent = recent.length ? `共 ${checkinsList.length} 筆` : "尚無紀錄";
+
+      if (!recent.length) {
+        feedList.innerHTML = `<div class="feed-empty">還沒有人打卡喔！<br/>點下方「⚡ 3 秒快速打卡」搶下本週頭香 💪</div>`;
+        return;
+      }
+
+      feedList.innerHTML = "";
+      recent.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "feed-item";
+        const durText = item.duration ? ` · ${item.duration} 分鐘` : "";
+        const isMine = item.uid === currentUser.uid;
+        const reactions = item.reactions || {};
+        const comments = Array.isArray(item.comments) ? item.comments : [];
+        const isCommentOpen = openCommentIds.has(item.id);
+
+        const reactHtml = ["🔥", "💪", "👏"].map(emoji => {
+          const users = Array.isArray(reactions[emoji]) ? reactions[emoji] : [];
+          const active = users.includes(currentUser.uid) ? "active" : "";
+          return `<button class="react-btn ${active}" data-react-id="${item.id}" data-emoji="${emoji}">${emoji} ${users.length}</button>`;
+        }).join("");
+
+        const commentToggleBtn = `<button class="react-btn ${isCommentOpen ? "active" : ""}" data-toggle-comment="${item.id}">💬 ${comments.length > 0 ? comments.length : "留言"}</button>`;
+
+        let commentsListHtml = "";
+        if (comments.length > 0) {
+          const rows = comments.map((cm, idx) => {
+            const canDel = cm.uid === currentUser.uid;
+            return `
+              <div class="comment-row">
+                <div class="comment-body">
+                  <span class="comment-author">${escapeHtml(cm.userName)}</span>
+                  <span>${escapeHtml(cm.text)}</span>
+                  <span class="comment-time">${formatTime(cm.createdAt)}</span>
+                </div>
+                ${canDel ? `<button class="comment-del-btn" data-del-comment-checkin="${item.id}" data-del-comment-idx="${idx}" title="刪除留言">&times;</button>` : ""}
+              </div>
+            `;
+          }).join("");
+          commentsListHtml = `<div class="comments-box">${rows}</div>`;
+        }
+
+        const draftVal = escapeHtml(commentDrafts[item.id] || "");
+        const commentFormHtml = isCommentOpen ? `
+          <form class="comment-form" data-comment-form="${item.id}">
+            <input type="text" class="comment-input" data-comment-input="${item.id}" placeholder="留一句話打氣或問課表…" maxlength="100" value="${draftVal}" />
+            <button type="submit" class="comment-send-btn">送出</button>
+          </form>
+        ` : "";
+
+        div.innerHTML = `
+          <div class="feed-top">
+            <div class="feed-user-wrap">
+              <span class="feed-user">${escapeHtml(item.userName)}</span>
+              <span class="tag">${escapeHtml(item.type)}${durText}</span>
+            </div>
+            <div class="feed-right">
+              <span class="feed-time">${formatTime(item.createdAt)}</span>
+              ${isMine ? `<button class="del-btn" data-del-id="${item.id}" title="刪除這筆打卡">🗑️</button>` : ""}
+            </div>
+          </div>
+          ${item.note ? `<div class="feed-note">${escapeHtml(item.note)}</div>` : ""}
+          ${item.photoDataUrl ? `<img class="feed-photo" src="${item.photoDataUrl}" alt="打卡照片" />` : ""}
+          <div class="reactions">${reactHtml}${commentToggleBtn}</div>
+          ${commentsListHtml}
+          ${commentFormHtml}
+        `;
+        feedList.appendChild(div);
+      });
+
+      // 綁定按讚反應
+      feedList.querySelectorAll("[data-react-id]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.reactId;
+          const emoji = btn.dataset.emoji;
+          const isActive = btn.classList.contains("active");
+          const fieldPath = `reactions.${emoji}`;
+          try {
+            await updateDoc(doc(db, "teams", profile.teamCode, "checkins", id), {
+              [fieldPath]: isActive ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+            });
+          } catch (e) {
+            showToast("互動更新失敗");
+          }
+        });
+      });
+
+      // 綁定展開／收合留言輸入框
+      feedList.querySelectorAll("[data-toggle-comment]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.toggleComment;
+          if (openCommentIds.has(id)) {
+            openCommentIds.delete(id);
+          } else {
+            openCommentIds.add(id);
+          }
+          renderFeeds();
+          if (openCommentIds.has(id)) {
+            const input = feedList.querySelector(`[data-comment-input="${id}"]`);
+            if (input) input.focus();
+          }
+        });
+      });
+
+      // 暫存正在輸入的留言草稿，避免即時同步重繪時字不見
+      feedList.querySelectorAll("[data-comment-input]").forEach(input => {
+        input.addEventListener("input", () => {
+          commentDrafts[input.dataset.commentInput] = input.value;
+        });
+      });
+
+      // 綁定送出留言
+      feedList.querySelectorAll("[data-comment-form]").forEach(form => {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const checkinId = form.dataset.commentForm;
+          const input = form.querySelector(`[data-comment-input="${checkinId}"]`);
+          const submitBtn = form.querySelector("button[type='submit']");
+          const text = (input?.value || "").trim();
+          if (!text) return;
+
+          submitBtn.disabled = true;
+          try {
+            const newComment = {
+              id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              uid: currentUser.uid,
+              userName: profile.name,
+              text,
+              createdAt: Date.now()
+            };
+            await updateDoc(doc(db, "teams", profile.teamCode, "checkins", checkinId), {
+              comments: arrayUnion(newComment)
+            });
+            commentDrafts[checkinId] = "";
+          } catch (err) {
+            console.error(err);
+            showToast("留言送出失敗，請稍後再試");
+          } finally {
+            submitBtn.disabled = false;
+          }
+        });
+      });
+
+      // 綁定刪除自己留的言
+      feedList.querySelectorAll("[data-del-comment-checkin]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const checkinId = btn.dataset.delCommentCheckin;
+          const idx = Number(btn.dataset.delCommentIdx);
+          const targetItem = checkinsList.find(c => c.id === checkinId);
+          if (!targetItem || !Array.isArray(targetItem.comments) || !targetItem.comments[idx]) return;
+          if (!confirm("確定要刪除這則留言嗎？")) return;
+          try {
+            await updateDoc(doc(db, "teams", profile.teamCode, "checkins", checkinId), {
+              comments: arrayRemove(targetItem.comments[idx])
+            });
+            showToast("已刪除留言");
+          } catch (err) {
+            showToast("刪除留言失敗");
+          }
+        });
+      });
+
+      // 綁定刪除打卡
+      feedList.querySelectorAll("[data-del-id]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("確定要刪除這筆打卡紀錄嗎？")) return;
+          try {
+            await deleteDoc(doc(db, "teams", profile.teamCode, "checkins", btn.dataset.delId));
+            showToast("已刪除打卡紀錄");
+          } catch (e) {
+            showToast("刪除失敗");
+          }
+        });
+      });
+
+      // 綁定圖片放大
+      feedList.querySelectorAll(".feed-photo").forEach(img => {
+        img.addEventListener("click", () => {
+          document.getElementById("lightboxImg").src = img.src;
+          document.getElementById("lightbox").classList.add("open");
+        });
+      });
+    }
+
+    document.getElementById("lightbox").addEventListener("click", () => {
+      document.getElementById("lightbox").classList.remove("open");
+    });
+
+    // 關閉敲碗橫幅
+    document.getElementById("dismissNudgeBtn").addEventListener("click", () => {
+      dismissedNudgeTs = Date.now();
+      localStorage.setItem("fit_squad_nudge_dismissed", String(dismissedNudgeTs));
+      document.getElementById("nudgeBanner").classList.add("hidden");
+    });
+
+    // 複製邀請連結
+    document.getElementById("copyInviteBtn").addEventListener("click", async () => {
+      const isPub = isPublicRoom(profile.teamCode);
+      const shareUrl = `${location.origin}${location.pathname}?team=${encodeURIComponent(profile.teamCode)}`;
+      const shareText = isPub
+        ? `快來「${PUBLIC_TEAM_NAME}」跟我一起運動打卡！\n點這裡直接加入：${shareUrl}`
+        : `快來加入我的健身打卡小隊「${teamData.name || "動起來小隊"}」！\n邀請碼：${profile.teamCode}\n點這裡加入：${shareUrl}`;
+      try {
+        await navigator.clipboard.writeText(shareText);
+        showToast(isPub ? "已複製大廳分享連結！" : "已複製小隊邀請連結與代碼，快貼到 LINE 群組！");
+      } catch (_) {
+        showToast(isPub ? `大廳網址：${shareUrl}` : `小隊邀請碼：${profile.teamCode}`);
+      }
+    });
+
+    // 運動類型選擇
+    document.querySelectorAll(".type-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedType = btn.dataset.type;
+        document.getElementById("customTypeGroup").classList.toggle("hidden", selectedType !== "自訂項目");
+      });
+    });
+
+    // 照片選擇與壓縮
+    document.getElementById("photoInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        showToast("正在壓縮照片…");
+        compressedPhotoDataUrl = await compressImage(file);
+        document.getElementById("photoPreviewImg").src = compressedPhotoDataUrl;
+        document.getElementById("photoPreviewBox").style.display = "block";
+        document.getElementById("photoPickerRow").style.display = "none";
+      } catch (_) {
+        showToast("照片讀取失敗，請換一張試試");
+      }
+    });
+
+    document.getElementById("removePhotoBtn").addEventListener("click", () => {
+      compressedPhotoDataUrl = null;
+      document.getElementById("photoInput").value = "";
+      document.getElementById("photoPreviewBox").style.display = "none";
+      document.getElementById("photoPickerRow").style.display = "flex";
+    });
+
+    // 開啟打卡彈窗
+    document.getElementById("openCheckinBtn").addEventListener("click", () => openModal("checkinModal"));
+
+    // 送出打卡
+    document.getElementById("submitCheckinBtn").addEventListener("click", async () => {
+      let type = selectedType;
+      if (type === "自訂項目") {
+        type = document.getElementById("customTypeInput").value.trim() || "自主運動";
+      }
+      const durationVal = document.getElementById("durationInput").value.trim();
+      const note = document.getElementById("noteInput").value.trim();
+      const btn = document.getElementById("submitCheckinBtn");
+      btn.disabled = true;
+      btn.textContent = "送出中…";
+
+      try {
+        const { weekId, todayStr, todayIdx } = getWeekInfo();
+        await addDoc(collection(db, "teams", profile.teamCode, "checkins"), {
+          uid: currentUser.uid,
+          userName: profile.name,
+          type,
+          duration: durationVal ? Number(durationVal) : null,
+          note,
+          photoDataUrl: compressedPhotoDataUrl || null,
+          dateStr: todayStr,
+          weekId,
+          dayIndex: todayIdx,
+          createdAt: Date.now(),
+          reactions: { "🔥": [], "💪": [], "👏": [] },
+          comments: []
+        });
+
+        document.getElementById("durationInput").value = "";
+        document.getElementById("noteInput").value = "";
+        document.getElementById("customTypeInput").value = "";
+        compressedPhotoDataUrl = null;
+        document.getElementById("photoInput").value = "";
+        document.getElementById("photoPreviewBox").style.display = "none";
+        document.getElementById("photoPickerRow").style.display = "flex";
+
+        closeModal("checkinModal");
+        showToast("🎉 打卡成功！本週又前進了一步");
+      } catch (err) {
+        console.error(err);
+        showToast("打卡送出失敗，請檢查網路連線");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "完成打卡！";
+      }
+    });
+
+    // 個人與小隊設定
+    document.getElementById("openProfileBtn").addEventListener("click", () => {
+      const isPub = isPublicRoom(profile.teamCode);
+      document.getElementById("editNicknameInput").value = profile.name;
+      document.getElementById("editWeeklyGoalInput").value = profile.weeklyGoal;
+      document.getElementById("privateTeamSettings").classList.toggle("hidden", isPub);
+      document.getElementById("publicLockHint").classList.toggle("hidden", !isPub);
+      if (!isPub) {
+        document.getElementById("editTeamNameInput").value = teamData.name || "";
+        document.getElementById("editTeamGoalInput").value = teamData.weeklyGoal || 15;
+      }
+      openModal("profileModal");
+    });
+
+    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+      const isPub = isPublicRoom(profile.teamCode);
+      const newName = document.getElementById("editNicknameInput").value.trim() || profile.name;
+      const newGoal = Math.min(7, Math.max(1, Number(document.getElementById("editWeeklyGoalInput").value) || 3));
+
+      try {
+        await setDoc(doc(db, "teams", profile.teamCode, "members", currentUser.uid), {
+          uid: currentUser.uid,
+          name: newName,
+          weeklyGoal: newGoal
+        }, { merge: true });
+
+        if (!isPub) {
+          const newTeamName = document.getElementById("editTeamNameInput").value.trim() || teamData.name || "動起來小隊";
+          const newTeamGoal = Math.min(500, Math.max(1, Number(document.getElementById("editTeamGoalInput").value) || 15));
+          await setDoc(doc(db, "teams", profile.teamCode), {
+            name: newTeamName,
+            weeklyGoal: newTeamGoal
+          }, { merge: true });
+        }
+
+        profile.name = newName;
+        profile.weeklyGoal = newGoal;
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(profile));
+        document.getElementById("currentUserDisplay").textContent = newName;
+
+        closeModal("profileModal");
+        showToast("設定已同步更新！");
+      } catch (e) {
+        showToast("更新失敗，請稍後再試");
+      }
+    });
+
+    // 切換／加入其他小隊（保留原小隊名單）
+    document.getElementById("switchTeamBtn").addEventListener("click", () => {
+      closeModal("profileModal");
+      clearListeners();
+      document.getElementById("mainView").classList.add("hidden");
+      document.getElementById("onboardingView").classList.remove("hidden");
+      document.getElementById("joinNameInput").value = profile?.name || "";
+      document.getElementById("joinCodeInput").value = "";
+      document.getElementById("joinTeamNameInput").value = "";
+      document.getElementById("joinGoalInput").value = profile?.weeklyGoal || 3;
+    });
+
+    // 真正退出此小隊（從戰況牆名單移除）
+    document.getElementById("leaveTeamBtn").addEventListener("click", async () => {
+      const roomLabel = isPublicRoom(profile.teamCode) ? PUBLIC_TEAM_NAME : (teamData.name || profile.teamCode);
+      if (!confirm(`確定要退出「${roomLabel}」嗎？\n退出後你的名字會從本週戰況牆名單移除。`)) return;
+
+      const btn = document.getElementById("leaveTeamBtn");
+      btn.disabled = true;
+      btn.textContent = "退出中…";
+
+      try {
+        await deleteDoc(doc(db, "teams", profile.teamCode, "members", currentUser.uid));
+        const savedName = profile.name;
+        const savedGoal = profile.weeklyGoal;
+        localStorage.removeItem(LOCAL_KEY);
+        profile = null;
+        clearListeners();
+
+        closeModal("profileModal");
+        document.getElementById("mainView").classList.add("hidden");
+        document.getElementById("onboardingView").classList.remove("hidden");
+        document.getElementById("joinNameInput").value = savedName || "";
+        document.getElementById("joinCodeInput").value = "";
+        document.getElementById("joinTeamNameInput").value = "";
+        document.getElementById("joinGoalInput").value = savedGoal || 3;
+        showToast(`已退出「${roomLabel}」`);
+      } catch (err) {
+        console.error(err);
+        showToast("退出失敗，請檢查網路後再試");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚪 退出此小隊（從名單移除）";
+      }
+    });
+
+    // 加入按鈕事件
+    document.getElementById("joinSubmitBtn").addEventListener("click", (e) => {
+      joinTeam(
+        document.getElementById("joinCodeInput").value,
+        document.getElementById("joinNameInput").value,
+        document.getElementById("joinGoalInput").value,
+        document.getElementById("joinTeamNameInput").value,
+        e.currentTarget
+      );
+    });
+
+    document.getElementById("publicJoinBtn").addEventListener("click", (e) => {
+      joinTeam(
+        PUBLIC_TEAM_CODE,
+        document.getElementById("joinNameInput").value,
+        document.getElementById("joinGoalInput").value || 3,
+        PUBLIC_TEAM_NAME,
+        e.currentTarget
+      );
+    });
+
+    // 啟動匿名登入
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        try {
+          await signInAnonymously(auth);
+        } catch (err) {
+          console.error(err);
+          document.getElementById("loadingText").textContent = "匿名登入失敗，請確認 Firebase 已啟用匿名登入";
+        }
+        return;
+      }
+
+      currentUser = user;
+      document.getElementById("loadingScreen").classList.add("hidden");
+
+      const params = new URLSearchParams(location.search);
+      const inviteTeam = params.get("team");
+
+      if (inviteTeam && (!profile || profile.teamCode !== inviteTeam.toUpperCase())) {
+        document.getElementById("onboardingView").classList.remove("hidden");
+        if (!isPublicRoom(inviteTeam)) {
+          document.getElementById("joinCodeInput").value = inviteTeam.toUpperCase();
+        }
+        if (profile?.name) document.getElementById("joinNameInput").value = profile.name;
+      } else if (profile && profile.teamCode) {
+        setDoc(doc(db, "teams", profile.teamCode, "members", currentUser.uid), {
+          uid: currentUser.uid,
+          name: profile.name,
+          weeklyGoal: profile.weeklyGoal || 3
+        }, { merge: true }).catch(() => {});
+        enterMainView();
+      } else {
+        document.getElementById("onboardingView").classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
